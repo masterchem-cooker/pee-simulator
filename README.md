@@ -33,3 +33,7 @@ Dựa trên thí nghiệm:
 - Tia vỡ thành giọt sau khoảng 15 cm: Splash Lab, qua [Popular Science](https://www.popsci.com/article/science/science-addresses-problem-pee-splashback/).
 
 Ước lượng: tỉ lệ bắn khi chạm vuông góc, tác dụng của lớp giấy, hình dáng bồn. Hãy tin thứ tự giữa các kiểu hơn là số mL tuyệt đối.
+
+## Giấy phép
+
+[MIT](LICENSE): được dùng, sửa và chia sẻ lại, miễn là giữ dòng ghi tên tác giả.
