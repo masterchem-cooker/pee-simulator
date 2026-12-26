@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Mô phỏng nước bắn</title>
+<meta name="claude:search" content="Mô phỏng vật lý nước tiểu bắn khi đi tiểu vào bồn cầu, nhìn mặt cắt bồn trên nền gạch xanh. Kéo vòi và điểm ngắm, chỉnh độ cao, khoảng cách, góc, lưu lượng, rung tay, mực nước, xem giọt văng ra sàn, quần, bệ ngồi. Có tám kiểu đứng ngồi để so sánh, bản đồ giọt bắn nhìn từ trên và biểu đồ góc chạm. Toilet pee splash simulator, urine splashback physics sandbox.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1a2c);--ink:light-dark(#0d2340,#eaf1fa);--soft:light-dark(#4a5d75,#a9bbd1);--line:light-dark(#cfd9e5,#2b4362);
+--tile:light-dark(#1f63b0,#143f73);--deep:light-dark(#17508f,#0f3260);--pee:light-dark(#ffd21f,#f3c41a);--onpee:#0d2340;
+--bar:light-dark(#1f63b0,#5a9fe6);--chip:light-dark(#eaf1f9,#16304f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,42px)}
+p{margin:0;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pee);outline-offset:2px;box-shadow:0 0 0 2px #0d2340}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 392px}
+.stage{display:flex;flex-direction:column;background:var(--tile);position:relative}
+.view{position:relative;flex:1;min-height:clamp(400px,84vw,620px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+h1{position:absolute;left:clamp(16px,2.4vw,32px);top:clamp(14px,2vw,26px);right:16px;color:#fff;font-size:clamp(32px,4.4vw,52px);pointer-events:none;transition:opacity .2s}h1.off{opacity:0}
+h1 small{display:block;font:500 15px/1.4 "Be Vietnam Pro",sans-serif;margin-top:6px}
+.bar{background:var(--pee);color:var(--onpee);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px clamp(16px,2.4vw,32px)}
+.bar button{border:2px solid var(--onpee);background:none;border-radius:22px;min-height:44px;padding:0 16px;font-weight:700;white-space:nowrap}
+.bar button:hover{background:#0d234018}
+.bar #go{background:var(--onpee);color:#fff;min-width:112px}
+.bar button[aria-pressed=true]{background:var(--onpee);color:#fff}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-2px;padding:0 12px}
+.seg button:first-child{border-radius:22px 0 0 22px;margin:0}.seg button:last-child{border-radius:0 22px 22px 0}
+.tank{flex:1 1 150px;font-weight:700;font-size:14px;line-height:1.3}
+.tank i{display:block;height:10px;border:2px solid var(--onpee);border-radius:6px;overflow:hidden;margin-top:3px}
+.tank b{display:block;height:100%;background:var(--onpee);width:100%}
+.panel{padding:22px 24px 26px;display:grid;gap:18px;align-content:start}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nums div{font-size:14px;line-height:1.35;color:var(--soft)}
+.nums b{display:block;font:800 34px/1 "Baloo 2",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nums b span{font-size:18px}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.pre button{border:0;border-radius:8px;background:var(--chip);min-height:46px;padding:6px 10px;text-align:left;font-size:14px;line-height:1.25;font-weight:500}
+.pre button:hover{background:var(--line)}
+.pre button[aria-pressed=true]{background:var(--pee);color:var(--onpee);font-weight:700}
+.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+.sl label{font-size:14px;line-height:1.3;display:grid;grid-template-columns:minmax(0,1fr) auto}
+.sl output{font-weight:700;font-variant-numeric:tabular-nums}
+.sl input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:var(--bar);cursor:pointer}
+.sl label:has(:disabled){opacity:.45}
+.tg{display:grid;gap:0}
+.tg label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;line-height:1.3;cursor:pointer}
+.tg input{appearance:none;flex:none;width:42px;height:24px;border-radius:12px;background:var(--line);margin:0;position:relative;cursor:pointer}
+.tg input::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .15s;box-shadow:0 1px 2px #0005}
+.tg input:checked{background:var(--bar)}.tg input:checked::after{left:21px}
+.band{padding:clamp(34px,5vw,68px) max(16px,5vw)}
+.in{max-width:1240px;margin:auto}
+.two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.two>*{display:grid;gap:16px}
+#map{width:100%;aspect-ratio:1.4;display:block;border-radius:10px}
+.zone{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.zone span:nth-child(2){font-weight:700;font-variant-numeric:tabular-nums}
+.zone i{grid-column:1/-1;height:14px;background:var(--chip);border-radius:0 4px 4px 0;overflow:hidden}
+.zone b{display:block;height:100%;width:0;background:var(--bar);border-radius:0 4px 4px 0}
+.rank{background:var(--deep);color:#fff}
+.rank .in{display:grid;gap:18px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--k);margin-right:8px;vertical-align:-2px}
+.rk{display:grid;gap:4px}
+.rk button{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 78px;gap:4px 18px;align-items:center;width:100%;min-height:46px;border:0;background:none;color:#fff;text-align:left;padding:4px 10px;border-radius:8px;line-height:1.3}
+.rk button:hover{background:#ffffff1c}
+.rk i{display:flex;gap:2px;height:20px}
+.rk i b{display:block;border-radius:0 4px 4px 0;background:#ffd21f}.rk i b+b{background:#cfe2f7}
+.rk em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .again{justify-self:start;border:2px solid #fff;background:none;color:#fff;border-radius:22px;min-height:44px;padding:8px 18px;font-weight:700;line-height:1.3}
+.rank .again:hover{background:#ffffff1c}
+#ang{width:100%;height:320px;display:block;touch-action:pan-y}
+#ang text{font:500 14px "Be Vietnam Pro",sans-serif;fill:var(--ink)}
+.how{background:var(--pee);color:var(--onpee)}
+.how .in{display:grid;gap:22px}
+.how .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(24px,4vw,56px)}
+@media(max-width:1020px){.top{grid-template-columns:minmax(0,1fr)}.panel{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px;padding:22px max(16px,3vw) 30px}.nums{grid-column:1/-1}}
+@media(max-width:700px){.panel,.two,.how .g{grid-template-columns:minmax(0,1fr)}.rk button{grid-template-columns:minmax(0,1fr) auto}.rk i{grid-row:2;grid-column:1/-1;height:14px}.nums b{font-size:29px}}
+@media(max-width:700px) and (min-height:640px){.stage{display:contents}.view{position:sticky;top:0;z-index:2;height:400px;min-height:0;background:var(--tile)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="top">
+  <div class="stage">
+    <div class="view">
+      <canvas id="c" role="img" aria-label="Mặt cắt bồn cầu với tia nước đang chảy và các giọt văng ra"></canvas>
+      <h1>Tè kiểu này bắn tới đâu?<small>Kéo trong hình để nhắm, kéo vòi để đổi chỗ đứng.</small></h1>
+    </div>
+    <div class="bar">
+      <button id="go">Nín lại</button>
+      <button id="new">Lượt mới</button>
+      <button id="flush">Xả nước</button>
+      <div class="seg" role="group" aria-label="Tốc độ thời gian" id="spd"></div>
+      <button id="zoom" aria-pressed="false">Cận cảnh</button>
+      <button id="snd" aria-pressed="false">Tiếng</button>
+      <div class="tank"><span id="left">Còn 400 mL</span><i><b id="leftb"></b></i></div>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="nums">
+      <div><b id="nA">0°</b>góc chạm</div>
+      <div><b id="nU">0</b>tốc độ chạm</div>
+      <div><b id="nO">0</b>đã ra ngoài bồn</div>
+    </div>
+    <fieldset><legend>Kiểu tè</legend><div class="pre" id="pre"></div></fieldset>
+    <fieldset><legend>Tinh chỉnh</legend><div class="sl" id="sl"></div>
+      <div class="tg">
+        <label><input type="checkbox" id="seat" role="switch">Quên dựng bệ ngồi</label>
+        <label><input type="checkbox" id="paper" role="switch">Lót giấy lên mặt nước</label>
+        <label><input type="checkbox" id="auto" role="switch">Tự nâng tia khi tia yếu dần</label>
+      </div>
+    </fieldset>
+  </aside>
+</section>
+
+<section class="band"><div class="in two">
+  <canvas id="map" role="img" aria-label="Bản đồ giọt bắn trên sàn, nhìn từ trên xuống"></canvas>
+  <div>
+    <h2 id="verdict">Đang tè, chờ kết quả</h2>
+    <p id="why"></p>
+    <div id="zones" style="display:grid;gap:12px"></div>
+  </div>
+</div></section>
+
+<section class="band rank"><div class="in">
+  <h2>Kiểu nào ít phải lau nhất?</h2>
+  <p>Mỗi kiểu được chạy trọn một lượt ngay trong máy bạn. Số bên phải là lượng nước nằm ngoài lòng bồn. Bấm một dòng để xem lại.</p>
+  <div class="key"><span style="--k:#ffd21f">Giọt văng ra sau khi chạm</span><span style="--k:#cfe2f7">Tia rơi trượt ra ngoài</span></div>
+  <div class="rk" id="rk"></div>
+  <button class="again" id="again">Chạy lại với lưu lượng, bàng quang và mực nước đang chọn</button>
+</div></section>
+
+<section class="band"><div class="in two">
+  <svg id="ang" role="img" aria-label="Lượng nước bắn theo góc chạm trên mặt sứ: gần bằng không dưới 30 độ, cao nhất ở 90 độ"></svg>
+  <div>
+    <h2>Góc chạm dưới 30° thì gần như hết bắn</h2>
+    <p>Góc chạm là góc giữa tia nước và bề mặt sứ. Tia lướt dọc theo sứ thì trải ra thành màng, tia đâm thẳng thì vỡ tung.</p>
+    <p>Vì vậy nên đứng sát và nhắm vào chỗ sứ dốc, hoặc ngồi xuống. Nhắm vào nước thì góc nào cũng bắn, trừ khi có lớp giấy đỡ.</p>
+  </div>
+</div></section>
+
+<section class="band how"><div class="in">
+  <h2>Cách tính và chỗ còn ước lượng</h2>
+  <div class="g">
+    <p>Mỗi giọt bay theo trọng lực và lực cản không khí trong không gian ba chiều. Cỡ giọt suy từ bất ổn định Plateau–Rayleigh (1,89 lần đường kính tia), ra 4–7 mm, sát mức trung vị 4,4–7,2 mm đo được trong thí nghiệm.</p>
+    <p>Đường cong góc chạm khớp theo kết quả giảm khoảng 95% ở 30° của nhóm Đại học Waterloo, <a href="https://doi.org/10.1093/pnasnexus/pgaf087">PNAS Nexus 2025, doi 10.1093/pnasnexus/pgaf087</a> (tra qua PubMed).</p>
+    <p>Tia vỡ thành giọt sau khoảng 15 cm theo quan sát của Splash Lab, <a href="https://www.popsci.com/article/science/science-addresses-problem-pee-splashback/">Popular Science</a>.</p>
+    <p>Tỉ lệ bắn khi chạm vuông góc, tác dụng của giấy và hình dáng bồn là số ước lượng. Hãy tin thứ tự giữa các kiểu hơn là số mL tuyệt đối.</p>
+  </div>
+</div></section>
+</main>
+<script src="engine.js"></script>
+<script src="view.js"></script>
+</body>
+</html>
