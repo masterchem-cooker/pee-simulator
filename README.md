@@ -2,9 +2,11 @@
 
 Web app mô phỏng nước bắn khi đi tè vào bồn cầu: tia nước vỡ thành giọt, giọt văng ra vành, sàn, quần và tường. Chạy thẳng trong trình duyệt, không cần cài gì.
 
+**Chơi ngay: https://masterchem-cooker.github.io/pee-simulator/**
+
 ![Mặt cắt bồn cầu với tia nước và giọt văng](screenshot.png)
 
-## Chạy
+## Chạy trên máy
 
 Tải về rồi mở `index.html` bằng trình duyệt. Không có bước build, không có thư viện ngoài (chỉ phông chữ lấy từ Google Fonts).
 
